@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-faction="imperium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>40K Companion</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img id="brand-avatar" class="brand-logo" src="/logo.svg" alt="" width="28" height="28">
+        <div class="brand-text">
+          <h1 id="companion-name">Brother Valerius</h1>
+          <span id="companion-subtitle" class="brand-sub">Black Templar Initiate</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="state-pill" class="state-pill" data-state="idle">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span id="state-pill-label">Vigil</span>
+        </span>
+        <button id="actions-btn" class="icon-btn" type="button" popovertarget="actions-popover" title="Rites &amp; Poses" aria-label="Rites and Poses">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 2L4 11h5l-1 7 8-9h-5l1-7z"/>
+          </svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.8"/>
+            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage-card gothic-frame" aria-label="Companion stage">
+      <div class="stage-bg" aria-hidden="true"></div>
+
+      <div class="thought-wrap">
+        <div id="vox-bubble" class="vox-bubble" role="status" aria-live="polite" hidden>
+          <span id="vox-bubble-text"></span>
+        </div>
+        <div id="thought-dots" class="thought-dots" aria-hidden="true" hidden>
+          <span class="td-lg"></span>
+          <span class="td-sm"></span>
+        </div>
+      </div>
+
+      <button id="stage-btn" class="stage-btn" type="button" aria-label="Interact with companion">
+        <div id="sprite-host" class="sprite-host"></div>
+      </button>
+
+      <div id="squad-bar" class="squad-bar" aria-live="polite" hidden>
+        <div class="squad-head">
+          <span class="squad-title">⚔ Squad Deployed</span>
+          <span id="squad-count" class="squad-count">0</span>
+        </div>
+        <div id="squad-chips" class="squad-chips"></div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="faction-pills" role="group" aria-label="Companion character">
+          <button type="button" class="pill-btn" data-faction-choice="auto" aria-pressed="true">Auto</button>
+          <button type="button" class="pill-btn" data-faction-choice="imperium" aria-pressed="false">Black Templar</button>
+          <button type="button" class="pill-btn" data-faction-choice="custodes" aria-pressed="false">Custodes</button>
+        </div>
+        <div class="activity-row">
+          <span id="activity-label" class="activity-label">Auto · Standing Vigil</span>
+          <div class="activity-controls">
+            <button id="strike-btn" class="strike-btn" type="button" title="Trigger weapon combat combo">⚔ Strike</button>
+            <span id="blessing-counter" class="blessing-counter" title="Total anointings">✦ 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="context-card" class="data-card gothic-frame" aria-labelledby="context-heading">
+      <div class="card-head">
+        <h2 id="context-heading">Context</h2>
+        <span id="context-model-pill" class="meta-pill">Cogitator Auto</span>
+      </div>
+
+      <div class="context-main">
+        <div class="gauge-wrap" aria-hidden="true">
+          <svg class="mini-gauge" viewBox="0 0 48 48" width="46" height="46">
+            <circle class="gauge-track" cx="24" cy="24" r="19"/>
+            <circle id="context-gauge-arc" class="gauge-fill" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"/>
+          </svg>
+          <span id="context-pct" class="gauge-text">0%</span>
+        </div>
+        <div class="context-stats">
+          <div class="context-numbers">
+            <strong id="context-used">0</strong>
+            <span class="muted">/ <span id="context-limit">1M</span> tokens</span>
+          </div>
+          <div class="meter-track">
+            <div id="context-bar" class="meter-fill" style="width: 0%"></div>
+          </div>
+          <div class="context-sub">
+            <span>Cache hit: <strong id="context-cache">0%</strong></span>
+            <span id="context-sessions" class="muted">0 active</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="breakdown">
+        <summary>Details</summary>
+        <dl class="kv-grid">
+          <dt id="tok-phase-label">Active Phase</dt><dd id="tok-phase">—</dd>
+          <dt>Input Tokens</dt><dd id="tok-input">0</dd>
+          <dt>Cache Read</dt><dd id="tok-cache">0</dd>
+          <dt>Output Tokens</dt><dd id="tok-output">0</dd>
+          <dt>Session Cache</dt><dd id="tok-session-cache">0%</dd>
+          <dt>Transcript Steps</dt><dd id="tok-steps">0</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section id="quota-card" class="data-card gothic-frame" aria-labelledby="quota-heading">
+      <div class="card-head">
+        <h2 id="quota-heading">Model Quotas</h2>
+        <div class="head-controls">
+          <button id="quota-refresh-btn" class="icon-btn small" type="button" title="Refresh quotas" aria-label="Refresh quotas">↻</button>
+        </div>
+      </div>
+
+      <div class="provider-tabs" role="group" aria-label="Quota provider">
+        <button id="quota-tab-gemini" type="button" class="tab-btn" data-provider="gemini" aria-pressed="true">Gemini</button>
+        <button id="quota-tab-claude" type="button" class="tab-btn" data-provider="claude" aria-pressed="false">Claude &amp; GPT</button>
+      </div>
+
+      <div id="quota-list" class="quota-list">
+        <p class="quota-empty">Awaiting telemetry from <code>agy usage</code>…</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="actions-popover" class="popover-panel gothic-frame" popover="auto" role="group" aria-label="Companion Rites and Poses">
+    <div class="popover-head">
+      <strong>Rites &amp; Poses</strong>
+      <span id="pin-status" class="meta-pill">Auto</span>
+    </div>
+    <button id="action-auto-btn" class="menu-item auto-item" type="button" aria-pressed="true">
+      <span>↺</span>
+      <span>Auto · Follow Agent</span>
+    </button>
+
+    <div class="menu-group">
+      <h3>Work States</h3>
+      <div class="menu-grid">
+        <button type="button" class="menu-item" data-action="thinking">Thinking</button>
+        <button type="button" class="menu-item" data-action="coding">Coding</button>
+        <button type="button" class="menu-item" data-action="reading">Reading</button>
+        <button type="button" class="menu-item" data-action="searching">Searching</button>
+        <button type="button" class="menu-item" data-action="running">⚔ Weapon Kata</button>
+      </div>
+    </div>
+
+    <div class="menu-group">
+      <h3>Vigil &amp; Reactions</h3>
+      <div class="menu-grid">
+        <button type="button" class="menu-item" data-action="idle">Idle</button>
+        <button type="button" class="menu-item" data-action="done">Done</button>
+        <button type="button" class="menu-item" data-action="error">Error</button>
+        <button type="button" class="menu-item" data-action="sleeping">Sleeping</button>
+        <button type="button" class="menu-item" data-action="blessed">Blessed</button>
+        <button type="button" class="menu-item" data-action="low_quota">Low Quota</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="settings-dialog" class="settings-dialog gothic-frame" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title">Companion Settings</h2>
+      <form method="dialog">
+        <button class="icon-btn small" type="submit" aria-label="Close settings">×</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <label class="field-row">
+        <span>Companion</span>
+        <select id="pref-factionMode">
+          <option value="auto">Auto (Follow Theme)</option>
+          <option value="imperium">Black Templar · Valerius</option>
+          <option value="custodes">Custodes · Aurelian</option>
+        </select>
+      </label>
+
+      <label class="field-row">
+        <span>Quota Binding</span>
+        <select id="pref-quotaProvider">
+          <option value="auto">Auto (Follow Model)</option>
+          <option value="gemini">Gemini Models</option>
+          <option value="claude">Claude &amp; GPT</option>
+        </select>
+      </label>
+
+      <label class="field-row">
+        <span>Thought Bubble Time</span>
+        <select id="pref-bubbleDuration">
+          <option value="14000">Normal (14s)</option>
+          <option value="25000">Long (25s)</option>
+          <option value="0">Always On</option>
+        </select>
+      </label>
+
+      <div class="switch-list">
+        <label class="switch-row">
+          <span>Show Thought Bubbles</span>
+          <input id="pref-showBubble" type="checkbox">
+        </label>
+        <label class="switch-row">
+          <span>Quiet Bubbles (Key events only)</span>
+          <input id="pref-quietBubbles" type="checkbox">
+        </label>
+        <label class="switch-row">
+          <span>Chime &amp; Vox SFX</span>
+          <input id="pref-sfxEnabled" type="checkbox">
+        </label>
+        <label class="switch-row">
+          <span>Show Context Card</span>
+          <input id="pref-showContextCard" type="checkbox">
+        </label>
+        <label class="switch-row">
+          <span>Show Model Quotas</span>
+          <input id="pref-showQuotaCard" type="checkbox">
+        </label>
+        <label class="switch-row">
+          <span>Ignore Reduced Motion</span>
+          <input id="pref-ignoreReducedMotion" type="checkbox">
+        </label>
+      </div>
+
+      <div class="dialog-meta">
+        <div><span>Detected Theme</span><strong id="meta-detected-theme">Imperium Obsidian</strong></div>
+        <div><span>Anointings</span><strong id="meta-blessings">0</strong></div>
+        <div><span>Control Mode</span><strong id="meta-mode">Auto</strong></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/sprites.js"></script>
+  <script src="/quotes.js"></script>
+  <script src="/sfx.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

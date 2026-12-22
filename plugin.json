@@ -1,0 +1,17 @@
+{
+  "name": "warhammer-40k-companion",
+  "displayName": "Warhammer 40K: Companion",
+  "version": "1.2.0",
+  "description": "Chibi Warhammer 40,000 sidebar companion for Google Antigravity — Brother Valerius (Black Templar) and Aurelian (Adeptus Custodes) with 24 cel-shaded poses, 4-frame weapon combat animations, Orchestrator & subagent squad tracking, thought bubbles, and live context/quota telemetry.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "MagcDEV",
+    "url": "https://github.com/MagcDEV"
+  },
+  "repository": "https://github.com/MagcDEV/warhammer-40k-antigravity-pet",
+  "suggestedPrompts": [
+    "How do I open the 40K Companion panel in the side pane?",
+    "Switch between Black Templar and Custodes or trigger a Weapon Kata",
+    "Check my live Orchestrator phase, active squad, context usage, and model quotas"
+  ]
+}

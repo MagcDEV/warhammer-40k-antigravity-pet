@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "40K Companion",
+  "description": "Animated Warhammer 40,000 sidebar companion for Antigravity — Imperium Servo-Skull, Custodes Cyber-Aquila, and Warp-Flame Familiar synced with your active 40K theme.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "40K Companion",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "40K Companion"
+      }
+    ]
+  }
+}
