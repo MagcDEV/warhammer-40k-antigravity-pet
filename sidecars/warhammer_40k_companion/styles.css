@@ -76,6 +76,27 @@ html[data-faction="custodes"] {
   --w40k-shadow: rgba(58, 42, 18, 0.28);
 }
 
+/* Adeptus Mechanicus — Forge World Mars Iron, Crimson-Copper & Phosphor Emerald */
+html[data-faction="mechanicus"] {
+  --w40k-bg: #181214;
+  --w40k-fg: #F0E8DE;
+  --w40k-surface: #22191C;
+  --w40k-surface-elev: #2C2024;
+  --w40k-accent: #EE6352;
+  --w40k-accent-fg: #140B0C;
+  --w40k-accent-2: #42E8A8;
+  --w40k-accent-soft: rgba(238, 99, 82, 0.16);
+  --w40k-danger: #F25C54;
+  --w40k-ok: #42E8A8;
+  --w40k-warn: #E8B55B;
+  --w40k-muted: #AC9C96;
+  --w40k-line: rgba(214, 148, 84, 0.26);
+  --w40k-line-strong: rgba(66, 232, 168, 0.46);
+  --w40k-stage-glow: rgba(66, 232, 168, 0.22);
+  --w40k-bubble-ring: rgba(66, 232, 168, 0.62);
+  --w40k-shadow: rgba(0, 0, 0, 0.52);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -387,7 +408,7 @@ body {
 /* Chibi Stage & Living Animations */
 .chibi-stage {
   position: relative;
-  width: 236px;
+  width: min(100%, 268px);
   height: 236px;
   display: flex;
   align-items: flex-end;
@@ -399,7 +420,8 @@ body {
   width: 180px;
   height: 180px;
   top: 24px;
-  left: 28px;
+  left: 50%;
+  transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(circle, var(--w40k-stage-glow) 0%, transparent 72%);
   filter: blur(8px);
@@ -550,8 +572,8 @@ body {
 .fx-zzz.z3 { animation-delay: 1.8s; }
 
 @keyframes auraPulse {
-  0%, 100% { transform: scale(0.95); opacity: 0.75; }
-  50% { transform: scale(1.06); opacity: 1; }
+  0%, 100% { transform: translateX(-50%) scale(0.95); opacity: 0.75; }
+  50% { transform: translateX(-50%) scale(1.06); opacity: 1; }
 }
 @keyframes shadowBreathe {
   0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.85; }
@@ -769,38 +791,202 @@ body {
   z-index: 4;
   overflow: visible;
 }
-.fx-skull {
+
+.squad-skull-unit {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  animation: skullOrbit1 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.squad-skull-unit.s1 {
+  left: 2px;
+  top: 20px;
+  width: 60px;
+  height: 60px;
+  animation-name: skullOrbit1;
+  animation-duration: 3.5s;
+}
+
+.squad-skull-unit.s2 {
+  right: 2px;
+  top: 16px;
+  width: 60px;
+  height: 60px;
+  animation-name: skullOrbit2;
+  animation-duration: 3.9s;
+  animation-delay: -0.9s;
+}
+
+.squad-skull-unit.s3 {
+  left: 0px;
+  top: 118px;
+  width: 52px;
+  height: 52px;
+  animation-name: skullOrbit3;
+  animation-duration: 3.3s;
+  animation-delay: -1.7s;
+}
+
+.squad-skull-unit.s4 {
+  right: 0px;
+  top: 114px;
+  width: 52px;
+  height: 52px;
+  animation-name: skullOrbit4;
+  animation-duration: 4.1s;
+  animation-delay: -2.4s;
+}
+
+@media (max-width: 315px) {
+  .squad-skull-unit.s1 { left: 6px; top: 20px; width: 48px; height: 48px; }
+  .squad-skull-unit.s2 { right: 6px; top: 16px; width: 48px; height: 48px; }
+  .squad-skull-unit.s3 { left: 4px; top: 122px; width: 44px; height: 44px; }
+  .squad-skull-unit.s4 { right: 4px; top: 118px; width: 44px; height: 44px; }
+}
+
+.skull-reticle {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.skull-reticle-outer {
   transform-box: fill-box;
   transform-origin: center;
-  animation: skullOrbit 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation: skullReticleSpin 14s linear infinite;
 }
-.fx-skull.s2 { animation-delay: 0.85s; animation-duration: 3.7s; }
-.fx-skull.s3 { animation-delay: 1.6s; animation-duration: 3.2s; }
-.fx-skull.s4 { animation-delay: 2.3s; animation-duration: 3.9s; }
-@keyframes skullOrbit {
-  0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
-  25% { transform: translate(3px, -6px) rotate(1.5deg); }
-  50% { transform: translate(0px, -10px) rotate(2.5deg); }
-  75% { transform: translate(-3px, -4px) rotate(-1deg); }
+
+.skull-reticle-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullReticleSpinRev 9s linear infinite;
+}
+
+.skull-scan-cone {
+  position: absolute;
+  top: 46%;
+  width: 34px;
+  height: 20px;
+  pointer-events: none;
+  opacity: 0.65;
+  filter: blur(1px);
+  animation: skullScanPulse 2.4s ease-in-out infinite;
+}
+
+.skull-scan-cone.beam-right {
+  left: 58%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--w40k-skull-beam, rgba(240, 74, 68, 0.45)), transparent 95%);
+  clip-path: polygon(0 44%, 100% 6%, 100% 94%, 0 56%);
+}
+
+.skull-scan-cone.beam-left {
+  right: 58%;
+  transform-origin: right center;
+  background: linear-gradient(270deg, var(--w40k-skull-beam, rgba(79, 169, 216, 0.45)), transparent 95%);
+  clip-path: polygon(100% 44%, 0 6%, 0 94%, 100% 56%);
+}
+
+.skull-thruster-glow {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--w40k-skull-glow, #F04A44) 0%, transparent 72%);
+  filter: blur(3px);
+  opacity: 0.72;
+  animation: skullThrusterPulse 1.3s ease-in-out infinite;
+}
+
+.skull-sprite {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 6px color-mix(in srgb, var(--w40k-skull-glow, #D4A451) 34%, transparent));
+}
+
+.skull-sprite.is-flipped {
+  transform: scaleX(-1);
+}
+
+@keyframes skullOrbit1 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) rotate(-3deg); }
+  25% { transform: translate3d(4px, -7px, 0) rotate(2deg); }
+  50% { transform: translate3d(1px, -11px, 0) rotate(4deg); }
+  75% { transform: translate3d(-3px, -5px, 0) rotate(-1deg); }
+}
+
+@keyframes skullOrbit2 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) rotate(3deg); }
+  25% { transform: translate3d(-4px, -8px, 0) rotate(-2deg); }
+  50% { transform: translate3d(-1px, -12px, 0) rotate(-4deg); }
+  75% { transform: translate3d(3px, -4px, 0) rotate(1.5deg); }
+}
+
+@keyframes skullOrbit3 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) rotate(-2deg); }
+  33% { transform: translate3d(5px, -8px, 0) rotate(3deg); }
+  66% { transform: translate3d(-2px, -4px, 0) rotate(-3deg); }
+}
+
+@keyframes skullOrbit4 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) rotate(2deg); }
+  33% { transform: translate3d(-5px, -9px, 0) rotate(-3deg); }
+  66% { transform: translate3d(2px, -4px, 0) rotate(3deg); }
+}
+
+@keyframes skullReticleSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes skullReticleSpinRev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes skullScanPulse {
+  0%, 100% { opacity: 0.25; transform: translateY(-50%) scaleX(0.85) rotate(-5deg); }
+  50% { opacity: 0.78; transform: translateY(-50%) scaleX(1.1) rotate(5deg); }
+}
+
+@keyframes skullThrusterPulse {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(0.9); }
+  50% { opacity: 0.95; transform: translateX(-50%) scale(1.2); }
 }
 
 .faction-pills {
   display: grid;
-  grid-template-columns: 0.85fr 1.3fr 1fr;
+  grid-template-columns: 0.74fr 1fr 1.05fr 0.96fr;
   gap: 4px;
 }
 
 .pill-btn {
-  padding: 4px 4px;
+  padding: 4px 3px;
   border-radius: 6px;
   border: 1px solid var(--w40k-line);
   background: transparent;
   color: var(--w40k-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pill-btn:hover {

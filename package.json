@@ -1,9 +1,9 @@
 {
   "name": "warhammer-40k-antigravity-pet",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "license": "MIT",
-  "description": "Warhammer 40K chibi sidebar companion plugin for Google Antigravity — Black Templar & Adeptus Custodes with 4-frame weapon animations, Orchestrator & subagent tracking, and live context/quota telemetry.",
+  "description": "Warhammer 40K chibi sidebar companion plugin for Google Antigravity — Black Templar, Adeptus Custodes & Adeptus Mechanicus with 4-frame weapon animations, cel-shaded Servo-Skull subagent squads, Orchestrator tracking, and live context/quota telemetry.",
   "engines": {
     "node": ">=20.0.0"
   },

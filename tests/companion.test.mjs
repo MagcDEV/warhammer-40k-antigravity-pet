@@ -14,7 +14,7 @@ import { readHookState } from '../scripts/state-store.mjs';
 import { installPlugin } from '../scripts/install.mjs';
 
 const require = createRequire(import.meta.url);
-const { renderCompanionMarkup, SPRITE_DATA, COMPANIONS, WEAPON_FRAMES, getAvatar, getWeaponFrames } = require('../sidecars/warhammer_40k_companion/sprites.js');
+const { renderCompanionMarkup, renderSquadSkulls, SPRITE_DATA, SKULL_SPRITES, COMPANIONS, WEAPON_FRAMES, getAvatar, getWeaponFrames } = require('../sidecars/warhammer_40k_companion/sprites.js');
 const { pickQuote } = require('../sidecars/warhammer_40k_companion/quotes.js');
 
 const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -241,10 +241,24 @@ test('context-reader detects Orchestrator dual-model mode and spawned subagents'
   assert.equal(parsedPlan.activePhaseModel, 'Gemini 4 Neon');
 });
 
-test('chibi sprites, avatars, weapon frames, and dual-layer markup cover both characters', () => {
+test('chibi sprites, avatars, weapon frames, Servo-Skulls, and dual-layer markup cover all 3 characters', () => {
   const states = ['idle', 'thinking', 'coding', 'reading', 'searching', 'running', 'done', 'error', 'sleeping', 'blessed', 'poked', 'low_quota'];
-  assert.deepEqual(Object.keys(COMPANIONS).sort(), ['custodes', 'imperium']);
+  assert.deepEqual(Object.keys(COMPANIONS).sort(), ['custodes', 'imperium', 'mechanicus']);
   assert.deepEqual(WEAPON_FRAMES, ['weapon_1', 'weapon_2', 'weapon_3', 'weapon_4']);
+  assert.deepEqual(Object.keys(SKULL_SPRITES).sort(), ['auspex', 'relic', 'scribe', 'vox']);
+  for (const skullKey of Object.keys(SKULL_SPRITES)) {
+    assert.ok(SKULL_SPRITES[skullKey].startsWith('data:image/webp;base64,'), `Missing WebP Servo-Skull sprite for ${skullKey}`);
+  }
+  const squadHtml = renderSquadSkulls(4, 'mechanicus', [
+    { role: 'Auspex Scout', state: 'searching', tool: 'search_web' },
+    { role: 'Scribe Magos', state: 'coding', tool: 'edit_file' },
+    { role: 'Vox Operator', state: 'running', tool: 'run_command' },
+    { role: 'Relic Sentinel', state: 'thinking', tool: 'review' }
+  ]);
+  assert.ok(squadHtml.includes('skull-auspex') && squadHtml.includes('skull-scribe') && squadHtml.includes('skull-vox') && squadHtml.includes('skull-relic'));
+  assert.ok(squadHtml.includes('data:image/webp;base64,'), 'Servo-Skulls must render embedded WebP artwork');
+  assert.ok(squadHtml.includes('skull-reticle') && squadHtml.includes('skull-scan-cone'));
+
   for (const faction of Object.keys(COMPANIONS)) {
     const avatar = getAvatar(faction);
     assert.ok(avatar.startsWith('data:image/webp;base64,'), `Missing WebP avatar for ${faction}`);
@@ -255,6 +269,8 @@ test('chibi sprites, avatars, weapon frames, and dual-layer markup cover both ch
     }
     const attackQuote = pickQuote(faction, 'attack');
     assert.ok(typeof attackQuote === 'string' && attackQuote.length > 5, `Missing attack quote for ${faction}`);
+    const squadQuote = pickQuote(faction, 'squad');
+    assert.ok(typeof squadQuote === 'string' && squadQuote.length > 5, `Missing squad quote for ${faction}`);
     for (const state of states) {
       assert.ok(SPRITE_DATA[faction][state].startsWith('data:image/webp;base64,'), `Missing WebP sprite for ${faction}/${state}`);
       const markup = renderCompanionMarkup(faction, state);
@@ -367,11 +383,11 @@ test('sidecar HTTP server serves UI assets and enforces token auth on POST', { s
     const upd = await fetch(`${baseUrl}/api/settings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Sidecar-Token': token },
-      body: JSON.stringify({ factionMode: 'warp', sfxEnabled: false })
+      body: JSON.stringify({ factionMode: 'mechanicus', sfxEnabled: false })
     });
     assert.equal(upd.status, 200);
     const updData = await upd.json();
-    assert.equal(updData.settings.factionMode, 'warp');
+    assert.equal(updData.settings.factionMode, 'mechanicus');
     assert.equal(updData.settings.sfxEnabled, false);
 
     assert.ok(readFileSync(join(dataDir, 'node-path'), 'utf8').trim().length > 0);
