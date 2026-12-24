@@ -18,7 +18,7 @@ export const settingsPath = join(runtimeDir, 'settings.json');
 export const quotaCachePath = join(runtimeDir, 'quota-cache.json');
 export const nodePathFile = join(runtimeDir, 'node-path');
 
-export const VALID_FACTIONS = new Set(['auto', 'imperium', 'custodes', 'warp']);
+export const VALID_FACTIONS = new Set(['auto', 'imperium', 'custodes', 'mechanicus', 'warp']);
 export const VALID_QUOTA_PROVIDERS = new Set(['auto', 'gemini', 'claude']);
 export const VALID_ACTIONS = new Set([
   'idle',

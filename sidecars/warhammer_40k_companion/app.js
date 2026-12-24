@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 
-const { COMPANIONS, SPRITE_DATA, getAvatar, getSpriteUri, getWeaponFrames, statusFxOverlay, renderCompanionMarkup, renderSquadSkulls } = window.W40KSprites;
+const { COMPANIONS, SPRITE_DATA, SKULL_SPRITES, getAvatar, getSpriteUri, getWeaponFrames, statusFxOverlay, renderCompanionMarkup, renderSquadSkulls } = window.W40KSprites;
 const { ACTIVITY_LABELS, STATE_LABELS, pickQuote } = window.W40KQuotes;
 const { playCue } = window.W40KSfx;
 
@@ -53,6 +53,18 @@ let activeLayerName = 'a';
 let displayedSpriteSrc = '';
 let renderedFxKey = '';
 let renderedSquadKey = '';
+let previewSquadActive = false;
+
+const PREVIEW_SUBAGENTS = {
+  activeCount: 4,
+  totalSpawned: 4,
+  active: [
+    { conversationId: 'preview-1', role: 'Auspex Scout', typeName: 'research', state: 'searching', tool: 'search_web', active: true },
+    { conversationId: 'preview-2', role: 'Scribe Magos', typeName: 'coder', state: 'coding', tool: 'edit_file', active: true },
+    { conversationId: 'preview-3', role: 'Vox Operator', typeName: 'browser', state: 'running', tool: 'run_command', active: true },
+    { conversationId: 'preview-4', role: 'Relic Sentinel', typeName: 'reviewer', state: 'thinking', tool: 'review', active: true }
+  ]
+};
 
 function resolveConversationId() {
   const live = window.sidecar?.conversationId;
@@ -175,7 +187,8 @@ function applyFaction(factionMode = snapshot?.settings?.factionMode || 'auto') {
   });
 
   if (snapshot) {
-    updateSprite(activeFaction, effectiveDisplayState(snapshot));
+    const subagents = getEffectiveSubagents(snapshot);
+    updateSprite(activeFaction, effectiveDisplayState(snapshot), Number(subagents?.activeCount) || 0, subagents?.active);
   }
 }
 
@@ -195,6 +208,17 @@ function preloadSprites() {
     if (!map) continue;
     for (const key of Object.keys(map)) {
       const uri = map[key];
+      if (!uri || typeof uri !== 'string') continue;
+      const img = new Image();
+      img.src = uri;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    }
+  }
+  if (SKULL_SPRITES) {
+    for (const key of Object.keys(SKULL_SPRITES)) {
+      const uri = SKULL_SPRITES[key];
       if (!uri || typeof uri !== 'string') continue;
       const img = new Image();
       img.src = uri;
@@ -316,17 +340,26 @@ function syncWeaponAnimator(faction, state) {
   runWeaponBeat(faction);
 }
 
-function syncSquadSkullsOverlay(faction, activeCount) {
+function getEffectiveSubagents(snap) {
+  const real = snap?.subagents;
+  if (real && Number(real.activeCount) > 0) return real;
+  if (previewSquadActive) return PREVIEW_SUBAGENTS;
+  return real || { activeCount: 0, totalSpawned: 0, active: [] };
+}
+
+function syncSquadSkullsOverlay(faction, activeCount, activeItems = null) {
   const els = getStageElements();
   if (!els?.squadHost) return;
   const clamped = Math.min(4, Math.max(0, Number(activeCount) || 0));
-  const key = `${faction}:${clamped}`;
+  const items = Array.isArray(activeItems) ? activeItems.slice(0, clamped) : [];
+  const sig = items.map((it) => `${it?.state || ''}:${it?.tool || ''}:${it?.role || ''}`).join('|');
+  const key = `${faction}:${clamped}:${sig}`;
   if (key === renderedSquadKey) return;
   renderedSquadKey = key;
-  els.squadHost.innerHTML = clamped > 0 && renderSquadSkulls ? renderSquadSkulls(clamped, faction) : '';
+  els.squadHost.innerHTML = clamped > 0 && renderSquadSkulls ? renderSquadSkulls(clamped, faction, items) : '';
 }
 
-function updateSprite(faction, state, activeSubagentCount = 0) {
+function updateSprite(faction, state, activeSubagentCount = 0, activeItems = null) {
   const els = getStageElements();
   if (!els?.stage || !els.rig) return;
 
@@ -342,7 +375,7 @@ function updateSprite(faction, state, activeSubagentCount = 0) {
     }
   }
 
-  syncSquadSkullsOverlay(faction, activeSubagentCount);
+  syncSquadSkullsOverlay(faction, activeSubagentCount, activeItems);
 
   if (fxKey === renderedSpriteKey) {
     if (isCombat && !weaponFrameTimer && !reducedMotionActive()) {
@@ -613,10 +646,11 @@ function render(nextSnapshot, { forceBubble = false, skipBubble = false } = {}) 
   const isBusy = ['thinking', 'coding', 'reading', 'searching', 'running', 'attack'].includes(state);
   $('stage-btn').title = isBusy ? 'Busy — click to poke' : 'Click to anoint with sacred unguents';
 
-  const subagentCount = Number(snapshot.subagents?.activeCount) || 0;
-  updateSprite(activeFaction, state, subagentCount);
-  renderSquad(snapshot.subagents);
-  renderContext(snapshot.context, snapshot.activeSessionsCount, snapshot.subagents);
+  const subagents = getEffectiveSubagents(snapshot);
+  const subagentCount = Number(subagents?.activeCount) || 0;
+  updateSprite(activeFaction, state, subagentCount, subagents?.active);
+  renderSquad(subagents);
+  renderContext(snapshot.context, snapshot.activeSessionsCount, subagents);
   renderQuota(snapshot.quota, snapshot.boundProvider);
 
   // Event-driven bubbles & SFX
@@ -729,9 +763,34 @@ document.querySelectorAll('[data-faction-choice]').forEach((btn) => {
 });
 
 $('action-auto-btn').addEventListener('click', () => {
+  previewSquadActive = false;
+  const prevBtn = $('preview-squad-btn');
+  if (prevBtn) prevBtn.setAttribute('aria-pressed', 'false');
   void sendAction('auto', false);
   $('actions-popover').hidePopover?.();
 });
+
+const previewSquadBtn = $('preview-squad-btn');
+if (previewSquadBtn) {
+  previewSquadBtn.addEventListener('click', () => {
+    previewSquadActive = !previewSquadActive;
+    previewSquadBtn.setAttribute('aria-pressed', String(previewSquadActive));
+    playCue('click', activeFaction, Boolean(snapshot?.settings?.sfxEnabled));
+    if (snapshot) {
+      render(snapshot, { skipBubble: true });
+    } else {
+      const subagents = getEffectiveSubagents(null);
+      updateSprite(activeFaction, 'idle', subagents.activeCount, subagents.active);
+      renderSquad(subagents);
+    }
+    if (previewSquadActive) {
+      const q = pickQuote(activeFaction, 'squad', lastQuoteText);
+      lastQuoteText = q;
+      showBubble(q, { force: true, pinMs: REACTION_PIN_MS });
+    }
+    $('actions-popover').hidePopover?.();
+  });
+}
 
 document.querySelectorAll('[data-action]').forEach((btn) => {
   btn.addEventListener('click', () => {

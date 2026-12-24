@@ -63,9 +63,10 @@
 
       <div class="stage-footer">
         <div class="faction-pills" role="group" aria-label="Companion character">
-          <button type="button" class="pill-btn" data-faction-choice="auto" aria-pressed="true">Auto</button>
-          <button type="button" class="pill-btn" data-faction-choice="imperium" aria-pressed="false">Black Templar</button>
-          <button type="button" class="pill-btn" data-faction-choice="custodes" aria-pressed="false">Custodes</button>
+          <button type="button" class="pill-btn" data-faction-choice="auto" aria-pressed="true" title="Follow Antigravity theme automatically">Auto</button>
+          <button type="button" class="pill-btn" data-faction-choice="imperium" aria-pressed="false" title="Black Templar · Brother Valerius">Templar</button>
+          <button type="button" class="pill-btn" data-faction-choice="custodes" aria-pressed="false" title="Adeptus Custodes · Aurelian">Custodes</button>
+          <button type="button" class="pill-btn" data-faction-choice="mechanicus" aria-pressed="false" title="Adeptus Mechanicus · Magos Caelix">AdMech</button>
         </div>
         <div class="activity-row">
           <span id="activity-label" class="activity-label">Auto · Standing Vigil</span>
@@ -170,6 +171,11 @@
         <button type="button" class="menu-item" data-action="low_quota">Low Quota</button>
       </div>
     </div>
+
+    <div class="menu-group">
+      <h3>Subagent Squad</h3>
+      <button id="preview-squad-btn" type="button" class="menu-item" aria-pressed="false">☠ Preview Servo-Skulls</button>
+    </div>
   </div>
 
   <dialog id="settings-dialog" class="settings-dialog gothic-frame" aria-labelledby="settings-title">
@@ -187,6 +193,7 @@
           <option value="auto">Auto (Follow Theme)</option>
           <option value="imperium">Black Templar · Valerius</option>
           <option value="custodes">Custodes · Aurelian</option>
+          <option value="mechanicus">Mechanicus · Magos Caelix</option>
         </select>
       </label>
 

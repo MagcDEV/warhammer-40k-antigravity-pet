@@ -204,6 +204,92 @@ const QUOTES = {
       '*auric vox* Companions dispatched across the sector.',
       'Moving in concert, as the Ten Thousand do.'
     ]
+  },
+
+  mechanicus: {
+    idle: [
+      '*binary cant* Praise the Omnissiah. Systems nominal.',
+      '*servo-arm whirr* The Machine Spirit awaits your input.',
+      'From the weakness of the mind, Omnissiah save us.',
+      '*cog-axe hum* Ready to sanctify this repository.'
+    ],
+    thinking: [
+      '*cogitator click* Running sacred probability matrices…',
+      '01001000 01101101… consulting the noosphere.',
+      '*optic zoom* Calculating optimal logic pathways.',
+      'Appeasing the Machine Spirit—stand by for synthesis.'
+    ],
+    coding: [
+      '*mechadendrite clack* Inscribing blessed STC runes!',
+      'Optimizing sacred syntax at 40,000% efficiency.',
+      '*phosphor glow* Purging flesh-born bugs from the codebase.',
+      'Compiling canticles of pure, clean logic!'
+    ],
+    reading: [
+      '*lens whirr* Scanning ancient data-scrolls…',
+      'Ingesting archival telemetry into the noosphere.',
+      'Every byte examined with Martian precision.',
+      '*incense puff* Fascinating schematic in this module.'
+    ],
+    searching: [
+      '*auspex chirp* Sweeping the forge-sector!',
+      'Triangulating anomalous symbols across the repo…',
+      'Noosphere ping locked. Heretical code cannot hide.',
+      '*radar pulse* Locating the lost STC fragment…'
+    ],
+    running: [
+      'BY THE OMNISSIAH—initiating sacred execution!',
+      '*power axe crackle* Testing the Machine Spirit’s wrath!',
+      'Subprocess consecrated and unleashed!',
+      '*arc discharge* Running full diagnostic canticles!'
+    ],
+    done: [
+      'PRAISE THE OMNISSIAH! All rites passed!',
+      '*joyful binary trill* 01010110 — Perfection achieved!',
+      'The Machine Spirit is pleased. Flawless output.',
+      '*mechadendrite salute* Another blessed build complete!'
+    ],
+    error: [
+      'ALERT! Scrap-code corruption detected in the logs!',
+      '*frantic binary screech* The Machine Spirit is displeased!',
+      'TECH-HERESY! Apply sacred unguents to that stack trace!',
+      '*spark pop* Abominable exception—abort and diagnose!'
+    ],
+    sleeping: [
+      'Entering low-power stasis canticle… Zzz…',
+      '*soft fan hum* Defragmenting sacred memory banks…',
+      '01011010 01111010… dreaming of pristine STCs…',
+      'Mechadendrites parked. Ping the vox when ready.'
+    ],
+    blessed: [
+      '*happy optic chime* Your sacred unguents honor me!',
+      'Praise the Motive Force! Efficiency +200%!',
+      '*reverent cog sign* The Omnissiah smiles upon us!',
+      'Blessed be this workstation and its Magos!'
+    ],
+    poked: [
+      'Do NOT poke the sacred chassis during compilation!',
+      '*indignant servo click* Mind the high-voltage mechadendrites!',
+      'Hmph! Unscheduled tactile input rejected!',
+      'Hands off the crimson vestments—rites in progress!'
+    ],
+    low_quota: [
+      '*dimming optics* Motive Force reserves under 20%…',
+      'Power cells depleted—conserve heavy cogitations.',
+      'Entering austere Martian efficiency protocol.',
+      'Awaiting sacred energy replenishment cycle…'
+    ],
+    attack: [
+      'FOR MARS AND THE OMNISSIAH! *arc-axe roar*',
+      '*BZZZT-CRACK!* Witness the wrath of the Motive Force!',
+      'Purging scrap-code with sacred plasma steel!',
+      '*phosphor blast* Flesh is weak—my Cog-Axe is eternal!'
+    ],
+    squad: [
+      'Servo-Skull telemetry swarm deployed to the noosphere!',
+      '*multi-vox chime* Auxiliaries linked across the forge!',
+      'Parallel cogitation active—Servo-Skulls scanning!'
+    ]
   }
 };
 

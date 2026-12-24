@@ -42,13 +42,20 @@ function playCue(cue, faction = 'imperium', enabled = true) {
   const ctx = getCtx();
   if (!ctx) return;
 
-  const pitchShift = faction === 'custodes' ? 1.12 : faction === 'warp' ? 0.92 : 1.0;
+  const pitchShift = faction === 'custodes' ? 1.12 : faction === 'mechanicus' ? 1.06 : faction === 'warp' ? 0.92 : 1.0;
 
   switch (cue) {
     case 'blessed':
-      tone(ctx, { freq: 523.25 * pitchShift, type: 'triangle', start: 0, duration: 0.24, gain: 0.055 });
-      tone(ctx, { freq: 659.25 * pitchShift, type: 'sine', start: 0.07, duration: 0.28, gain: 0.045 });
-      tone(ctx, { freq: 783.99 * pitchShift, type: 'sine', start: 0.14, duration: 0.36, gain: 0.04 });
+      if (faction === 'mechanicus') {
+        // Sacred Martian binary-cant harmonic chime
+        tone(ctx, { freq: 587.33, type: 'sine', start: 0, duration: 0.14, gain: 0.045 });
+        tone(ctx, { freq: 880, type: 'triangle', start: 0.07, duration: 0.18, gain: 0.04 });
+        tone(ctx, { freq: 1174.66, type: 'sine', start: 0.14, duration: 0.28, gain: 0.038 });
+      } else {
+        tone(ctx, { freq: 523.25 * pitchShift, type: 'triangle', start: 0, duration: 0.24, gain: 0.055 });
+        tone(ctx, { freq: 659.25 * pitchShift, type: 'sine', start: 0.07, duration: 0.28, gain: 0.045 });
+        tone(ctx, { freq: 783.99 * pitchShift, type: 'sine', start: 0.14, duration: 0.36, gain: 0.04 });
+      }
       break;
 
     case 'poked':
@@ -73,6 +80,12 @@ function playCue(cue, faction = 'imperium', enabled = true) {
         tone(ctx, { freq: 1180, endFreq: 520, type: 'sine', start: 0.11, duration: 0.19, gain: 0.05 });
         tone(ctx, { freq: 210, endFreq: 95, type: 'sawtooth', start: 0.28, duration: 0.09, gain: 0.045 });
         tone(ctx, { freq: 660, endFreq: 1320, type: 'triangle', start: 0.36, duration: 0.22, gain: 0.045 });
+      } else if (faction === 'mechanicus') {
+        // Omnissian Power Axe arc-charge + plasma cleave + mechadendrite phosphor zap
+        tone(ctx, { freq: 260, endFreq: 780, type: 'sawtooth', start: 0, duration: 0.15, gain: 0.038 });
+        tone(ctx, { freq: 940, endFreq: 310, type: 'square', start: 0.14, duration: 0.16, gain: 0.03 });
+        tone(ctx, { freq: 520, endFreq: 1240, type: 'triangle', start: 0.29, duration: 0.14, gain: 0.042 });
+        tone(ctx, { freq: 1480, endFreq: 420, type: 'sine', start: 0.41, duration: 0.16, gain: 0.045 });
       } else {
         // Black Templar revving chainsword growl + heavy slash clang
         tone(ctx, { freq: 92, endFreq: 185, type: 'sawtooth', start: 0, duration: 0.22, gain: 0.04 });
