@@ -772,6 +772,10 @@ body {
   flex-shrink: 0;
   animation: pulseDot 1.4s ease-in-out infinite;
 }
+.squad-chip-dot.is-waiting {
+  background: var(--w40k-warn);
+  animation-duration: 2.6s;
+}
 .squad-chip-tool {
   color: var(--w40k-muted);
   font-size: 9.5px;

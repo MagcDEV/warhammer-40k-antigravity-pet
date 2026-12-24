@@ -461,6 +461,7 @@ function renderSquad(subagents) {
   const countEl = $('squad-count');
   const chipsEl = $('squad-chips');
   if (!bar || !countEl || !chipsEl) return;
+  const titleEl = bar.querySelector('.squad-title');
   const activeCount = Number(subagents?.activeCount) || 0;
   const items = Array.isArray(subagents?.active) ? subagents.active : [];
   if (activeCount <= 0) {
@@ -471,13 +472,16 @@ function renderSquad(subagents) {
     return;
   }
   bar.hidden = false;
+  if (titleEl) {
+    titleEl.textContent = subagents?.isSwarm ? '⚔ Swarm Deployed' : '⚔ Squad Deployed';
+  }
   countEl.textContent = String(activeCount);
   chipsEl.textContent = '';
   for (const item of items) {
     const chip = document.createElement('span');
     chip.className = 'squad-chip';
     const dot = document.createElement('span');
-    dot.className = 'squad-chip-dot';
+    dot.className = item.state === 'waiting' ? 'squad-chip-dot is-waiting' : 'squad-chip-dot';
     dot.setAttribute('aria-hidden', 'true');
     const roleSpan = document.createElement('span');
     roleSpan.textContent = item.role || 'Battle-Brother';
@@ -540,7 +544,7 @@ function renderContext(ctx, activeSessionsCount, subagents) {
   const squadCount = Number(subagents?.activeCount) || 0;
   const sessionsEl = $('context-sessions');
   if (squadCount > 0) {
-    sessionsEl.textContent = `${squadCount} squad active`;
+    sessionsEl.textContent = subagents?.isSwarm ? `${squadCount} swarm active` : `${squadCount} squad active`;
     sessionsEl.classList.add('squad-live');
   } else {
     sessionsEl.textContent = `${activeSessionsCount ?? 0} active`;

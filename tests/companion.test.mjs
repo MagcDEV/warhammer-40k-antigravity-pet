@@ -122,6 +122,15 @@ test('hook-bridge processes all 6 events with strict protojson stdout', async ()
     assert.equal(childSess.isSubagent, true);
     assert.equal(childSess.parentConversationId, convId);
     assert.equal(childSess.tool, 'search_web');
+
+    res = await runHook({
+      hookEventName: 'PreToolUse',
+      conversationId: convId,
+      toolCall: { name: 'swarm', args: { action: '"add"', name: '"voice-backend"' } }
+    }, dataDir);
+    assert.deepEqual(JSON.parse(res.stdout), { decision: 'allow' });
+    assert.equal(readHookState(statePath).sessions[convId].pendingSubagent.role, 'voice-backend');
+    assert.equal(readHookState(statePath).sessions[convId].pendingSubagent.isSwarm, true);
   } finally {
     rmSync(dataDir, { recursive: true, force: true });
   }
@@ -239,6 +248,80 @@ test('context-reader detects Orchestrator dual-model mode and spawned subagents'
   assert.equal(parsedPlan.modelLabel, 'Orchestrator (Neon)');
   assert.equal(parsedPlan.activePhase, 'Planning');
   assert.equal(parsedPlan.activePhaseModel, 'Gemini 4 Neon');
+});
+
+test('context-reader detects native Antigravity Swarm workers and subagent descriptors without hooks', () => {
+  const tmpHome = mkdtempSync(join(tmpdir(), 'w40k-swarm-test-'));
+  const coordId = 'dddddddd-1111-2222-3333-444444444444';
+  const w1 = 'eeeeeeee-1111-2222-3333-444444444441';
+  const w2 = 'eeeeeeee-1111-2222-3333-444444444442';
+  const killedId = 'eeeeeeee-1111-2222-3333-444444444443';
+  const subId = 'ffffffff-1111-2222-3333-444444444444';
+
+  const brainDir = join(tmpHome, '.gemini', 'antigravity', 'brain');
+  mkdirSync(join(brainDir, coordId, '.system_generated', 'logs'), { recursive: true });
+  mkdirSync(join(brainDir, coordId, '.system_generated', 'swarm'), { recursive: true });
+  mkdirSync(join(brainDir, coordId, '.system_generated', 'subagents'), { recursive: true });
+  mkdirSync(join(brainDir, w1, '.system_generated', 'logs'), { recursive: true });
+  mkdirSync(join(brainDir, w2, '.system_generated', 'logs'), { recursive: true });
+  mkdirSync(join(brainDir, subId, '.system_generated', 'logs'), { recursive: true });
+
+  writeFileSync(join(brainDir, coordId, '.system_generated', 'logs', 'transcript.jsonl'), [
+    JSON.stringify({ step_index: 1, type: 'PLANNER_RESPONSE', model: 'gemini-4-neon-high', input_tokens: 10000, cache_read_tokens: 5000, output_tokens: 100 })
+  ].join('\n'), 'utf8');
+
+  writeFileSync(join(brainDir, coordId, '.system_generated', 'swarm', 'members.json'), JSON.stringify({
+    title: 'Test Swarm',
+    members: {
+      coordinator: { conversation_id: coordId, role: 'coordinator', phase: 'RUNNING', wake_mode: 'mentions', killed: false, model: 'gemini-4-neon-high' },
+      'actions-backend': { conversation_id: w1, role: 'worker', phase: 'RUNNING', wake_mode: 'working', killed: false, model: 'gemini-4-neon-high' },
+      'actions-frontend': { conversation_id: w2, role: 'worker', phase: 'RUNNING', wake_mode: 'mentions', killed: false, model: 'gemini-4-neon-high' },
+      'old-worker': { conversation_id: killedId, role: 'worker', phase: 'KILLED', wake_mode: 'working', killed: true, model: 'gemini-4-neon-high' }
+    }
+  }), 'utf8');
+
+  writeFileSync(join(brainDir, w1, '.system_generated', 'logs', 'transcript.jsonl'), [
+    JSON.stringify({ step_index: 0, type: 'SYSTEM_MESSAGE', content: `[Message] sender=${coordId} content=You have just started. Your assignment (recorded on the board as #1 for @actions-backend):` }),
+    JSON.stringify({ step_index: 1, type: 'PLANNER_RESPONSE', status: 'DONE', model: 'gemini-4-neon-high', tool_calls: [{ name: 'edit_file' }] })
+  ].join('\n'), 'utf8');
+
+  writeFileSync(join(brainDir, w2, '.system_generated', 'logs', 'transcript.jsonl'), [
+    JSON.stringify({ step_index: 0, type: 'SYSTEM_MESSAGE', content: `[Message] sender=${coordId} content=You have just started. Your assignment (recorded on the board as #2 for @actions-frontend):` }),
+    JSON.stringify({ step_index: 1, type: 'PLANNER_RESPONSE', status: 'DONE', model: 'gemini-4-neon-high', tool_calls: [{ name: 'swarm_wait' }] })
+  ].join('\n'), 'utf8');
+
+  writeFileSync(join(brainDir, coordId, '.system_generated', 'subagents', `${subId}.json`), JSON.stringify({
+    conversationId: subId,
+    subagentDescriptor: { typeName: 'research', role: 'Codebase Scout' },
+    state: 'SUBAGENT_STATE_ALIVE'
+  }), 'utf8');
+  writeFileSync(join(brainDir, subId, '.system_generated', 'logs', 'transcript.jsonl'), JSON.stringify({
+    step_index: 1, type: 'PLANNER_RESPONSE', status: 'RUNNING', model: 'gemini-4-neon-high', tool_calls: [{ name: 'search_web' }]
+  }) + '\n', 'utf8');
+
+  try {
+    const coordCtx = readConversationContext(coordId, { home: tmpHome });
+    assert.equal(coordCtx.isSwarm, true);
+    assert.equal(coordCtx.swarmTitle, 'Test Swarm');
+    assert.equal(coordCtx.swarmMembers.length, 2);
+    assert.equal(coordCtx.swarmMembers[0].role, 'actions-backend');
+    assert.equal(coordCtx.swarmMembers[0].working, true);
+    assert.equal(coordCtx.swarmMembers[0].tool, 'edit_file');
+    assert.equal(coordCtx.swarmMembers[0].state, 'coding');
+    assert.equal(coordCtx.swarmMembers[1].role, 'actions-frontend');
+    assert.equal(coordCtx.swarmMembers[1].state, 'waiting');
+    assert.equal(coordCtx.liveSubagents.length, 1);
+    assert.equal(coordCtx.liveSubagents[0].role, 'Codebase Scout');
+    assert.equal(coordCtx.liveSubagents[0].tool, 'search_web');
+
+    // Viewing a worker tab also resolves its fellow swarm members via coordinator
+    const workerCtx = readConversationContext(w1, { home: tmpHome });
+    assert.equal(workerCtx.isSwarm, true);
+    assert.equal(workerCtx.swarmMembers.length, 1);
+    assert.equal(workerCtx.swarmMembers[0].role, 'actions-frontend');
+  } finally {
+    rmSync(tmpHome, { recursive: true, force: true });
+  }
 });
 
 test('chibi sprites, avatars, weapon frames, Servo-Skulls, and dual-layer markup cover all 3 characters', () => {

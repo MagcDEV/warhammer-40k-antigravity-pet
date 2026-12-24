@@ -157,30 +157,55 @@ function buildSubagentsSummary(hookState, conversationId, context, parentSession
     }
   }
 
-  const activeList = [];
+  const byId = new Map();
+
+  // 1. Native Antigravity Swarm members (.system_generated/swarm/members.json)
+  if (Array.isArray(context?.swarmMembers)) {
+    for (const member of context.swarmMembers) {
+      if (!member?.conversationId || member.conversationId === conversationId) continue;
+      childIds.add(member.conversationId);
+      byId.set(member.conversationId, { ...member });
+    }
+  }
+
+  // 2. Live regular subagents (.system_generated/subagents/*.json + child transcript activity)
+  if (Array.isArray(context?.liveSubagents)) {
+    for (const sub of context.liveSubagents) {
+      if (!sub?.conversationId || sub.conversationId === conversationId || byId.has(sub.conversationId)) continue;
+      childIds.add(sub.conversationId);
+      byId.set(sub.conversationId, { ...sub });
+    }
+  }
+
+  // 3. Hook-tracked child sessions (override/enrich with live hook tool & state when present)
   for (const id of childIds) {
     if (conversationId && id === conversationId) continue;
     const subSession = sessions[id];
     const meta = spawnedMap[id];
-    const isActive = Boolean(
+    const isHookActive = Boolean(
       subSession?.turnId &&
       Number.isFinite(subSession.updatedAt) &&
       now - subSession.updatedAt < STALE_WORK_LEASE_MS &&
       subSession.state !== 'done' &&
       subSession.state !== 'idle'
     );
-    if (!isActive) continue;
-    activeList.push({
+    if (!isHookActive) continue;
+    const existing = byId.get(id);
+    byId.set(id, {
       conversationId: id,
-      role: meta?.role || meta?.typeName || 'Battle-Brother',
-      typeName: meta?.typeName || 'subagent',
-      state: subSession?.state || (meta?.completed ? 'done' : 'thinking'),
-      tool: subSession?.tool || null,
-      modelLabel: subSession?.modelName ? formatModelLabel(subSession.modelName) : (meta?.model || null),
-      updatedAt: subSession?.updatedAt || null,
+      role: existing?.role || meta?.role || meta?.typeName || 'Battle-Brother',
+      typeName: existing?.typeName || meta?.typeName || 'subagent',
+      state: subSession.state || existing?.state || 'thinking',
+      tool: subSession.tool || existing?.tool || null,
+      modelLabel: subSession.modelName ? formatModelLabel(subSession.modelName) : (existing?.modelLabel || meta?.model || null),
+      updatedAt: Math.max(subSession.updatedAt || 0, existing?.updatedAt || 0),
+      working: true,
+      isSwarm: Boolean(existing?.isSwarm || meta?.isSwarm),
       active: true
     });
   }
+
+  const activeList = Array.from(byId.values());
 
   if (parentSession?.pendingSubagent && now - parentSession.pendingSubagent.at < 12_000) {
     const pendingRole = (parentSession.pendingSubagent.role || 'Subagent').toLowerCase();
@@ -191,18 +216,23 @@ function buildSubagentsSummary(hookState, conversationId, context, parentSession
         role: parentSession.pendingSubagent.role || 'Subagent',
         typeName: parentSession.pendingSubagent.typeName || 'subagent',
         state: 'thinking',
-        tool: 'invoke_subagent',
+        tool: parentSession.pendingSubagent.isSwarm ? 'swarm' : 'invoke_subagent',
         modelLabel: null,
         updatedAt: parentSession.pendingSubagent.at,
+        working: true,
+        isSwarm: Boolean(parentSession.pendingSubagent.isSwarm),
         active: true
       });
     }
   }
 
-  activeList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  activeList.sort((a, b) => Number(Boolean(b.working)) - Number(Boolean(a.working)) || (b.updatedAt || 0) - (a.updatedAt || 0));
+  const isSwarm = Boolean(context?.isSwarm || activeList.some((item) => item.isSwarm));
   return {
     activeCount: activeList.length,
     totalSpawned: childIds.size,
+    isSwarm,
+    swarmTitle: context?.swarmTitle || null,
     active: activeList.slice(0, 6)
   };
 }
@@ -211,7 +241,7 @@ function buildSnapshot(requestedConversationId, now = Date.now()) {
   settings = readSettings();
   const hookState = readHookState();
   const { session, conversationId } = resolveSession(hookState, requestedConversationId, now);
-  const context = readConversationContext(conversationId, { appDataDir: session?.appDataDir || undefined });
+  const context = readConversationContext(conversationId, { appDataDir: session?.appDataDir || undefined, now });
   const quota = withFreshCountdowns(quotaCache, now);
   const boundProvider = settings.quotaProvider === 'auto' ? context.provider : settings.quotaProvider;
   const lowQuota = isLowQuota(quota, boundProvider);

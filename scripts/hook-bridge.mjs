@@ -107,8 +107,19 @@ function stripJsonQuotes(value) {
   return trimmed;
 }
 
-function extractPendingSubagent(payload, now) {
+function extractPendingSubagent(payload, now, tool = 'invoke_subagent') {
   const args = payload?.toolCall?.args;
+  if (tool === 'swarm') {
+    const action = stripJsonQuotes(args?.action).toLowerCase();
+    if (action !== 'add') return null;
+    const name = stripJsonQuotes(args?.name) || 'Swarm Worker';
+    return {
+      role: name,
+      typeName: 'swarm-worker',
+      isSwarm: true,
+      at: now
+    };
+  }
   if (!args || typeof args !== 'object') return { role: 'Subagent', typeName: 'subagent', at: now };
   const role = stripJsonQuotes(args.Role ?? args.role) || '';
   const typeName = stripJsonQuotes(args.TypeName ?? args.typeName) || 'subagent';
@@ -198,9 +209,10 @@ function computeNextSession(payload, previous, now) {
 
     case 'PreToolUse': {
       const turnId = base.turnId ?? eventId;
-      const nextPending = tool === 'invoke_subagent'
-        ? extractPendingSubagent(payload, now)
-        : base.pendingSubagent;
+      const spawnedPending = (tool === 'invoke_subagent' || tool === 'swarm')
+        ? extractPendingSubagent(payload, now, tool)
+        : null;
+      const nextPending = spawnedPending || base.pendingSubagent;
       return {
         ...base,
         turnId,
